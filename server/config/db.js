@@ -7,10 +7,19 @@ const isProduction = process.env.NODE_ENV === "production";
 let sequelize;
 
 const dbPassword = process.env.DB_PASSWORD === undefined ? "" : process.env.DB_PASSWORD;
+const dbUser = process.env.DB_USER === undefined ? "" : String(process.env.DB_USER).trim();
+
+if (!dbUser) {
+  console.error(
+    "Fatal: DB_USER environment variable is missing or empty. Set DB_USER in your environment (Render dashboard or .env).",
+  );
+  // Throw so startup logs show a clear failure instead of a vague access denied error
+  throw new Error("Missing DB_USER environment variable");
+}
 
 sequelize = new Sequelize(
   process.env.DB_NAME,
-  process.env.DB_USER,
+  dbUser,
   dbPassword,
   {
     host: process.env.DB_HOST || 'localhost',
